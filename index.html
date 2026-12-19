@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 글쓰기 공간</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<script>
+try{const t=localStorage.getItem('writer.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#191919);--side:light-dark(#f7f7f5,#202020);--ink:light-dark(#37352f,rgba(255,255,255,.81));
+--ink2:light-dark(#787774,#9b9b9b);--ink3:light-dark(rgba(55,53,47,.45),rgba(255,255,255,.28));
+--line:light-dark(rgba(55,53,47,.09),rgba(255,255,255,.094));--hover:light-dark(rgba(55,53,47,.06),rgba(255,255,255,.055));
+--active:light-dark(rgba(55,53,47,.1),rgba(255,255,255,.09));--pop:light-dark(#ffffff,#252525);--accent:#2383e2;--danger:light-dark(#eb5757,#ff7369);
+--shadow:light-dark(rgba(15,15,15,.05) 0 0 0 1px,rgba(15,15,15,.1) 0 0 0 1px),light-dark(rgba(15,15,15,.1),rgba(0,0,0,.2)) 0 3px 6px,light-dark(rgba(15,15,15,.2),rgba(0,0,0,.4)) 0 9px 24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+svg{flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:flex;height:100%}
+.side{width:260px;flex:none;background:var(--side);display:flex;flex-direction:column;border-right:1px solid var(--line);transition:margin .2s}
+.app.closed .side{margin-left:-260px}
+.ws{display:flex;align-items:center;gap:8px;padding:12px 12px 6px 14px;font-weight:600;font-size:14px}
+.ws .logo{width:22px;height:22px;border-radius:4px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
+.ws .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:28px;height:28px;border-radius:4px;display:grid;place-items:center;color:var(--ink2)}
+.ib:hover{background:var(--hover)}
+.search{margin:4px 8px 6px;display:flex;align-items:center;gap:6px;padding:0 8px;height:30px;border-radius:6px;color:var(--ink2);background:var(--hover)}
+.search input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:14px;color:var(--ink);height:100%}
+.search input::placeholder{color:var(--ink3)}
+.act{display:flex;align-items:center;gap:8px;margin:0 6px;padding:0 8px;height:30px;border-radius:6px;font-size:14px;color:var(--ink2);width:calc(100% - 12px);text-align:left}
+.act:hover{background:var(--hover)}
+.act:disabled{opacity:.4;cursor:default;background:none}
+.tree{flex:1;overflow-y:auto;padding:8px 6px 24px}
+.label{font-size:12px;font-weight:500;color:var(--ink3);padding:14px 8px 4px;display:flex;align-items:center}
+.label span{flex:1}
+.row{display:flex;align-items:center;gap:4px;height:30px;padding:0 4px 0 6px;border-radius:6px;font-size:14px;color:var(--ink2);cursor:pointer;user-select:none;position:relative}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--active);color:var(--ink);font-weight:500}
+.row.drop{box-shadow:inset 0 0 0 2px var(--accent);background:var(--hover)}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .cnt{font-size:12px;color:var(--ink3);padding-right:4px}
+.row .tools{display:none;gap:2px}
+.row:hover .tools,.row.menu .tools{display:flex}
+.row:hover .cnt{display:none}
+.row .tools .ib{width:24px;height:24px}
+.chev{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:var(--ink3);transition:transform .15s}
+.chev:hover{background:var(--active)}
+.open>.row .chev{transform:rotate(90deg)}
+.kids{display:none;padding-left:14px}
+.open>.kids{display:block}
+.open>.label .chev{transform:rotate(90deg)}
+.note{padding-left:8px}
+.note .ic{color:var(--ink3);display:grid;place-items:center;width:20px}
+.empty{font-size:13px;color:var(--ink3);padding:4px 10px 6px 30px}
+.store{padding:10px 14px;font-size:12px;color:var(--ink3);border-top:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+.dot.ok{background:#4dab9a}.dot.warn{background:#dfab01}
+.acct{display:flex;align-items:center;gap:8px;padding:0 14px 12px;font-size:12px;color:var(--ink3)}
+.acct span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct button{color:var(--ink2);padding:4px 8px;border-radius:4px}.acct button:hover{background:var(--hover)}
+</style>
+<div class="app" id="app">
+<aside class="side" id="side">
+  <div class="ws"><div class="logo">글</div><div class="grow">나의 글쓰기 공간</div>
+    <button class="ib" id="collapse" title="사이드바 닫기" aria-label="사이드바 닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 4 5 8l4 4M13 4 9 8l4 4"/></svg></button>
+  </div>
+  <label class="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="q" placeholder="검색" aria-label="글 검색"></label>
+  <button class="act" id="newNote" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>새 글</button>
+  <button class="act" id="newFolder" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8l1.4 1.5h4.8A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>새 폴더</button>
+  <nav class="tree" id="tree"><div class="empty" style="padding-left:10px">불러오는 중…</div></nav>
+  <div class="store"><span class="dot" id="sdot"></span><span id="stext" style="flex:1">연결 중…</span></div>
+  <div class="acct"><span id="who"></span><button id="logout" hidden>로그아웃</button></div>
+</aside>
+
+<style>
+.main{flex:1;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.top{height:45px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px}
+.open-side{display:none}
+.app.closed .open-side{display:grid}
+.crumb{flex:1;display:flex;align-items:center;gap:4px;font-size:14px;overflow:hidden;white-space:nowrap}
+.crumb span{overflow:hidden;text-overflow:ellipsis;padding:2px 6px;border-radius:4px}
+.crumb .sep{color:var(--ink3);padding:0}
+.crumb .f{color:var(--ink2)}
+.status{font-size:13px;color:var(--ink3);white-space:nowrap;padding:0 6px}
+.status.err{color:var(--danger)}
+.scroller{flex:1;overflow-y:auto}
+.page{width:100%;margin:0;padding:40px clamp(24px,6vw,96px) 30vh}
+.title{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;font-family:inherit;font-size:40px;font-weight:700;line-height:1.2;color:var(--ink);padding:0;margin:0 0 6px;letter-spacing:-.01em}
+.page.narrow{max-width:860px;margin:0 auto}
+.title::placeholder{color:var(--ink3)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink3);padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.body{position:relative;display:block;width:100%;outline:0;font-size:17px;line-height:1.8;color:var(--ink);min-height:calc(100vh - 240px);tab-size:4;cursor:text;white-space:pre-wrap;overflow-wrap:break-word}
+.body.empty::before{content:attr(data-ph);color:var(--ink3);position:absolute;left:0;top:0;pointer-events:none}
+.body ::selection{background:rgba(35,131,226,.28)}
+/* 글자 서식 (노션 팔레트, 테마에 맞춰 자동 전환) */
+.fs-s{font-size:14px}.fs-l{font-size:21px}.fs-xl{font-size:26px}.fs-xxl{font-size:32px;line-height:1.4}
+.fw-3{font-weight:300}.fw-5{font-weight:500}.fw-7{font-weight:700}.fw-8{font-weight:800}
+.c-gray{color:light-dark(#787774,#9b9b9b)}.c-brown{color:light-dark(#9f6b53,#ba856f)}.c-orange{color:light-dark(#d9730d,#c77d48)}.c-yellow{color:light-dark(#cb912f,#ca9849)}.c-green{color:light-dark(#448361,#529e72)}.c-blue{color:light-dark(#337ea9,#5e87c9)}.c-purple{color:light-dark(#9065b0,#9d68d3)}.c-pink{color:light-dark(#c14c8a,#d15796)}.c-red{color:light-dark(#d44c47,#df5452)}
+.bg-gray{background:light-dark(#f1f1ef,#2f2f2f)}.bg-brown{background:light-dark(#f4eeee,#4a3228)}.bg-orange{background:light-dark(#fbecdd,#5c3b23)}.bg-yellow{background:light-dark(#fbf3db,#56452f)}.bg-green{background:light-dark(#edf3ec,#243d30)}.bg-blue{background:light-dark(#e7f3f8,#143a4e)}.bg-purple{background:light-dark(#f6f3f9,#3c2d49)}.bg-pink{background:light-dark(#faf1f5,#4e2c3c)}.bg-red{background:light-dark(#fdebec,#522e2a)}
+.body [class*="bg-"]{border-radius:3px;padding:1px 0}
+.bm{box-shadow:inset 0 -2px 0 rgba(35,131,226,.8);cursor:pointer}
+.bm.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{background-color:rgba(35,131,226,.35)}100%{background-color:transparent}}
+.blank{height:100%;display:grid;place-items:center;text-align:center;color:var(--ink2);padding:24px}
+.blank h2{font-size:22px;color:var(--ink);margin:0 0 8px;font-weight:600}
+.blank p{margin:0 0 20px;font-size:15px}
+.btn{height:36px;padding:0 14px;border-radius:6px;font-size:14px;font-weight:500;background:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--hover);color:var(--ink)}
+.btn.red{background:var(--danger)}
+@media(max-width:760px){
+  .side{position:fixed;z-index:20;top:0;bottom:0;left:0;box-shadow:var(--shadow)}
+  .page{padding:28px 20px 30vh}
+  .title{font-size:32px}
+  .scrim{position:fixed;inset:0;z-index:15;background:rgba(15,15,15,.4)}
+  .app.closed .scrim{display:none}
+}
+@media(min-width:761px){.scrim{display:none}}
+</style>
+<div class="scrim" id="scrim"></div>
+<main class="main">
+  <div class="top">
+    <button class="ib open-side" id="openSide" title="사이드바 열기" aria-label="사이드바 열기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+    <div class="crumb" id="crumb"></div>
+    <span class="status" id="status"></span>
+    <button class="ib" id="width" title="기본 너비로" aria-label="글 너비 전환" hidden></button>
+    <button class="ib" id="theme" title="테마 전환" aria-label="다크/라이트 모드 전환"></button>
+    <button class="ib" id="more" title="더보기" aria-label="글 메뉴" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg></button>
+  </div>
+  <div class="scroller" id="scroller">
+    <div class="blank" id="blank"><div><h2>오늘은 무엇을 써볼까요?</h2><p>왼쪽에서 글을 고르거나 새 글을 시작하세요.</p><button class="btn" id="blankNew" disabled>새 글 쓰기</button></div></div>
+    <article class="page" id="page" hidden>
+      <textarea class="title" id="title" rows="1" placeholder="제목 없음" spellcheck="false" aria-label="제목"></textarea>
+      <div class="meta" id="meta"></div>
+      <div class="body" id="body" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="본문" data-ph="여기에 자유롭게 글을 쓰세요… 글자를 드래그하면 서식 도구가 나타나요."></div>
+    </article>
+  </div>
+</main>
+</div>
+
+<style>
+.menu{position:fixed;z-index:50;min-width:200px;background:var(--pop);border-radius:8px;box-shadow:var(--shadow);padding:6px;font-size:14px}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:5px;text-align:left}
+.menu button:hover,.menu button:focus-visible{background:var(--hover);outline:0}
+.menu button.on{color:var(--accent)}
+.menu .red{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
+.menu .hd{font-size:12px;color:var(--ink3);padding:4px 10px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,15,15,.45);display:grid;place-items:center;padding:16px}
+.dlg{width:min(420px,100%);background:var(--pop);border-radius:10px;box-shadow:var(--shadow);padding:22px}
+.dlg h3{margin:0 0 6px;font-size:17px}
+.dlg p{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.dlg input{width:100%;height:38px;border-radius:6px;border:1px solid var(--line);background:var(--hover);color:var(--ink);font:inherit;font-size:16px;padding:0 10px;margin-bottom:16px;outline:0}
+.dlg input:focus{border-color:var(--accent)}
+.dlg .btns{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);font-size:14px;padding:9px 16px;border-radius:8px;box-shadow:var(--shadow)}
+</style>
+<style>
+.fbar{position:fixed;z-index:40;display:flex;align-items:center;gap:2px;padding:4px;background:var(--pop);border-radius:8px;box-shadow:var(--shadow);font-size:14px;user-select:none}
+.fbar>button{height:30px;padding:0 8px;border-radius:5px;display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)}
+.fbar>button:hover,.fbar>button.on{background:var(--hover)}
+.fbar>button.act-on{color:var(--accent)}
+.fbar .sepv{width:1px;height:20px;background:var(--line);margin:0 3px}
+.fbar .caret{color:var(--ink3)}
+.fbar .aa{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fpanel{position:absolute;left:0;top:calc(100% + 6px);background:var(--pop);border-radius:8px;box-shadow:var(--shadow);padding:6px;min-width:200px}
+.fpanel.up{top:auto;bottom:calc(100% + 6px)}
+.fpanel .hd{font-size:12px;color:var(--ink3);padding:4px 8px}
+.fpanel .opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;min-height:32px;padding:0 10px;border-radius:5px;text-align:left}
+.fpanel .opt:hover{background:var(--hover)}
+.fpanel .opt .ck{color:var(--accent);visibility:hidden}
+.fpanel .opt.cur .ck{visibility:visible}
+.sw{display:grid;grid-template-columns:repeat(5,34px);gap:5px;padding:2px 8px 8px}
+.sw button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:15px;display:grid;place-items:center}
+.sw button:hover{filter:brightness(.96)}
+.sw button.cur{box-shadow:0 0 0 2px var(--accent)}
+@media(max-width:520px){.fbar .lbl{display:none}}
+.bmrow .sub{font-size:11px;color:var(--ink3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.bmrow{height:auto;min-height:30px;padding-top:4px;padding-bottom:4px}
+.bmrow .nm{line-height:1.3}
+.bmrow .ic{color:var(--accent)}
+</style>
+<div class="fbar" id="fbar" hidden>
+  <button data-f="size" title="글자 크기"><span class="lbl">크기</span><svg class="caret" width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M2 3.5h6L5 7z"/></svg></button>
+  <button data-f="weight" title="글자 굵기"><span class="lbl">굵기</span><svg class="caret" width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M2 3.5h6L5 7z"/></svg></button>
+  <button data-f="bold" title="굵게 (Ctrl+B)" style="font-weight:800;width:30px;justify-content:center">B</button>
+  <span class="sepv"></span>
+  <button data-f="color" title="글자 색 · 배경색"><span class="aa">A</span><svg class="caret" width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M2 3.5h6L5 7z"/></svg></button>
+  <span class="sepv"></span>
+  <button data-f="bm" title="책갈피"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h8v12l-4-3-4 3z"/></svg><span class="lbl">책갈피</span></button>
+  <button data-f="clear" title="서식 지우기"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 3h9M8.5 3 6 13M3 13l10-10" opacity=".9"/></svg></button>
+  <div class="fpanel" id="fpanel" hidden></div>
+</div>
+<style>
+.login{position:fixed;inset:0;z-index:80;background:var(--bg);display:grid;place-items:center;padding:20px}
+.lcard{width:min(360px,100%)}
+.lcard .logo{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:22px;font-weight:700;margin-bottom:18px}
+.lcard h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.lcard p{margin:0 0 22px;color:var(--ink2);font-size:15px}
+.lcard label{display:block;font-size:12px;color:var(--ink2);margin:0 0 6px}
+.lcard input{width:100%;height:40px;border-radius:6px;border:1px solid var(--line);background:var(--hover);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;margin-bottom:14px;outline:0}
+.lcard input:focus{border-color:var(--accent);background:var(--bg)}
+.lcard .btn{width:100%;height:40px;margin-top:4px}
+.lcard .btn:disabled{opacity:.6}
+.lswitch{display:block;margin:16px auto 0;font-size:14px;color:var(--ink2)}
+.lswitch:hover{color:var(--ink)}
+.lmsg{min-height:20px;font-size:14px;color:var(--danger);margin-top:12px}
+.lmsg.ok{color:#448361}
+</style>
+<div class="login" id="login" hidden>
+  <form class="lcard" id="loginForm">
+    <div class="logo">글</div>
+    <h1>나의 글쓰기 공간</h1>
+    <p id="lsub">나만 쓰는 글쓰기 공간이에요.</p>
+    <label for="lemail">이메일</label>
+    <input id="lemail" type="email" autocomplete="email">
+    <label for="lpw">비밀번호</label>
+    <input id="lpw" type="password" autocomplete="current-password">
+    <button class="btn" id="lbtn">로그인</button>
+    <div class="lmsg" id="loginMsg" role="status"></div>
+    <button type="button" class="lswitch" id="lswitch">처음이에요 → 계정 만들기</button>
+  </form>
+</div>
+<div id="layer"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+
+/* ---------- 아이콘 ---------- */
+const I = {
+  chev:'<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M4 2.5 8 6l-4 3.5z"/></svg>',
+  folder:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8l1.4 1.5h4.8A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>',
+  doc:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 2h5.5L12.5 5v8.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5v-11A.5.5 0 0 1 4 2z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg>',
+  plus:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>',
+  dots:'<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg>',
+  sun:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>',
+  moon:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>',
+  trash:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
+  edit:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>',
+  move:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8l1.4 1.5h4.8A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/><path d="M6.5 8.5h4M9 7l1.5 1.5L9 10"/></svg>',
+  out:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h9M9 5l3 3-3 3"/></svg>',
+  bm:'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h8v12l-4-3-4 3z"/></svg>',
+  x:'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  wide:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h13M4 5.5 1.5 8 4 10.5M12 5.5l2.5 2.5-2.5 2.5"/></svg>',
+  narrow:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h4M10.5 8h4M3.5 5.5 6 8l-2.5 2.5M12.5 5.5 10 8l2.5 2.5M8 3v10"/></svg>'
+};
+
+/* ---------- 상태 ---------- */
+const S = {
+  notes: new Map(), folders: new Map(),
+  cur: null, ready: false, q: '',
+  open: new Set(ls.get('writer.open', [])),
+  lastEdit: 0,
+  wide: ls.get('writer.wide', true),
+  bmOpen: ls.get('writer.bmOpen', true)
+};
+
+/* ---------- 너비 전환 ---------- */
+function paintWidth(){
+  $('page').classList.toggle('narrow', !S.wide);
+  $('width').innerHTML = S.wide ? I.narrow : I.wide;
+  $('width').title = S.wide ? '기본 너비로' : '전체 너비로';
+}
+function toggleWidth(){ S.wide = !S.wide; ls.set('writer.wide', S.wide); paintWidth(); }
+$('width').onclick = toggleWidth;
+paintWidth();
+
+/* ---------- 테마 ---------- */
+const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const paintTheme = () => { $('theme').innerHTML = isDark() ? I.sun : I.moon; $('theme').title = isDark() ? '라이트 모드' : '다크 모드'; };
+$('theme').onclick = () => { const t = isDark() ? 'light' : 'dark'; root.dataset.theme = t; try{ localStorage.setItem('writer.theme', t) }catch(e){} paintTheme(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintTheme);
+paintTheme();
+
+/* ---------- 저장소 (Supabase) ---------- */
+const CFG = window.WRITER_CONFIG || {};
+const sb = window.supabase && CFG.url && CFG.key ? window.supabase.createClient(CFG.url, CFG.key) : null;
+
+const toRow = n => ({id: n.id, folder_id: n.folderId || null, title: n.title || '', body: n.body || '', html: n.html || '', bookmarks: Array.isArray(n.bookmarks) ? n.bookmarks : [], created_at: n.createdAt || Date.now(), updated_at: n.updatedAt || Date.now()});
+const fromRow = r => ({kind: 'note', id: r.id, folderId: r.folder_id, title: r.title, body: r.body, html: r.html, bookmarks: r.bookmarks || [], createdAt: Number(r.created_at), updatedAt: Number(r.updated_at)});
+
+const Store = {
+  mode: 'loading', user: null,
+  pending: 0, failed: false,
+  q: new Map(),
+  setInfo(kind, text){ $('sdot').className = 'dot ' + kind; $('stext').textContent = text; },
+  async init(){
+    if(!sb){ this.setInfo('warn', '설정 파일(config.js)을 확인해 주세요'); showLogin('Supabase 설정이 비어 있어요. config.js에 프로젝트 URL과 키를 넣어 주세요.'); return; }
+    const {data} = await sb.auth.getSession();
+    sb.auth.onAuthStateChange((ev, session) => {
+      if(ev === 'SIGNED_OUT'){ location.reload(); }
+      else if(session && !this.user){ this.start(session.user); }
+    });
+    if(data.session) this.start(data.session.user); else showLogin();
+  },
+  async start(user){
+    if(this.user) return;
+    this.user = user;
+    hideLogin();
+    this.mode = 'db';
+    $('who').textContent = user.email || '';
+    $('logout').hidden = false;
+    this.setInfo('', '불러오는 중…');
+    const ok = await this.refresh(true);
+    if(ok){ this.setInfo('ok', '저장소에 연결됨'); ready(); }
+    else { this.setInfo('warn', '불러오지 못했어요. 새로고침해 주세요.'); }
+    // 다른 기기에서 쓴 글: 이 창으로 돌아올 때 다시 불러오기
+    addEventListener('focus', () => { if(!saveTimer && !this.pending) this.refresh(false); });
+    addEventListener('online', () => this.retryAll());
+  },
+  async refresh(first){
+    const [nr, fr] = await Promise.all([
+      sb.from('notes').select('*'),
+      sb.from('folders').select('*')
+    ]);
+    if(nr.error || fr.error){ console.error(nr.error || fr.error); return false; }
+    const seenF = new Set();
+    for(const r of fr.data){ seenF.add(r.id); S.folders.set(r.id, {id: r.id, name: r.name, createdAt: Number(r.created_at)}); }
+    if(!first) for(const id of [...S.folders.keys()]) if(!seenF.has(id) && !this.q.has('f:' + id)) S.folders.delete(id);
+    const seenN = new Set();
+    for(const r of nr.data){
+      seenN.add(r.id);
+      const busy = r.id === S.cur && (saveTimer || Date.now() - S.lastEdit < 3000 || this.q.get('n:' + r.id)?.busy);
+      if(busy) continue; // 지금 쓰고 있는 글은 화면 내용을 우선
+      const old = S.notes.get(r.id);
+      if(old && (old.updatedAt || 0) > Number(r.updated_at)) continue;
+      S.notes.set(r.id, fromRow(r));
+      if(!first && r.id === S.cur) syncEditor();
+    }
+    if(!first) for(const id of [...S.notes.keys()]) if(!seenN.has(id) && !this.q.has('n:' + id)){
+      S.notes.delete(id);
+      if(S.cur === id){ S.cur = null; showNote(); }
+    }
+    if(!first) scheduleRender();
+    return true;
+  },
+  async run(key){
+    const job = this.q.get(key);
+    if(!job || job.busy) return;
+    job.busy = true;
+    while(job.next){
+      const cur = job.next; job.next = null;
+      let res;
+      try{ res = await cur.fn(); }catch(e){ res = {error: e}; }
+      if(res?.error){
+        console.error(res.error);
+        this.failed = true;
+        if(!job.next) job.next = cur; // 실패한 저장은 보관했다가 다시 시도
+        job.busy = false;
+        paintStatus();
+        clearTimeout(this.retryT);
+        this.retryT = setTimeout(() => this.retryAll(), 5000);
+        return;
+      }
+      this.failed = false;
+      this.pending--; paintStatus();
+    }
+    job.busy = false;
+    this.q.delete(key);
+  },
+  retryAll(){ for(const k of this.q.keys()) this.run(k); },
+  write(key, fn){
+    let job = this.q.get(key);
+    if(!job){ job = {busy:false, next:null}; this.q.set(key, job); }
+    if(!job.next) this.pending++;
+    job.next = {fn};
+    paintStatus();
+    this.run(key);
+  },
+  saveNote(n){ const row = toRow(n); this.write('n:' + n.id, () => sb.from('notes').upsert(row)); },
+  deleteNote(id){ this.write('n:' + id, () => sb.from('notes').delete().eq('id', id)); },
+  saveFolder(f){ const row = {id: f.id, name: f.name, created_at: f.createdAt || Date.now()}; this.write('f:' + f.id, () => sb.from('folders').upsert(row)); },
+  deleteFolder(id){ this.write('f:' + id, () => sb.from('folders').delete().eq('id', id)); }
+};
+window.addEventListener('beforeunload', e => { if(Store.pending){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- 로그인 ---------- */
+let loginMode = 'in';
+function showLogin(msg){
+  $('login').hidden = false;
+  $('loginMsg').textContent = msg || '';
+  paintLoginMode();
+  setTimeout(() => $('lemail').focus(), 0);
+}
+function hideLogin(){ $('login').hidden = true; }
+function paintLoginMode(){
+  const up = loginMode === 'up';
+  $('lsub').textContent = up ? '처음 한 번만 계정을 만들면 돼요.' : '나만 쓰는 글쓰기 공간이에요.';
+  $('lbtn').textContent = up ? '계정 만들기' : '로그인';
+  $('lswitch').textContent = up ? '이미 계정이 있어요 → 로그인' : '처음이에요 → 계정 만들기';
+  $('lpw').autocomplete = up ? 'new-password' : 'current-password';
+}
+$('lswitch').onclick = () => { loginMode = loginMode === 'in' ? 'up' : 'in'; $('loginMsg').textContent = ''; paintLoginMode(); };
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!sb) return;
+  const email = $('lemail').value.trim(), password = $('lpw').value;
+  const msg = $('loginMsg'); msg.className = 'lmsg';
+  if(!email || !password){ msg.textContent = '이메일과 비밀번호를 입력해 주세요.'; return; }
+  $('lbtn').disabled = true;
+  try{
+    if(loginMode === 'up'){
+      const {data, error} = await sb.auth.signUp({email, password, options: {emailRedirectTo: location.origin + location.pathname}});
+      if(error) throw error;
+      if(!data.session){ msg.className = 'lmsg ok'; msg.textContent = '확인 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.'; loginMode = 'in'; paintLoginMode(); }
+    } else {
+      const {error} = await sb.auth.signInWithPassword({email, password});
+      if(error) throw error;
+    }
+  }catch(err){
+    const m = String(err?.message || '');
+    msg.textContent = /invalid login/i.test(m) ? '이메일 또는 비밀번호가 맞지 않아요.'
+      : /not confirmed/i.test(m) ? '메일 인증이 아직이에요. 받은 메일의 링크를 먼저 눌러 주세요.'
+      : /signups? not allowed|disabled/i.test(m) ? '새 계정 만들기가 꺼져 있어요.'
+      : /password/i.test(m) && /6|short|weak/i.test(m) ? '비밀번호는 6자 이상이어야 해요.'
+      : '문제가 생겼어요: ' + m;
+  }finally{ $('lbtn').disabled = false; }
+});
+$('logout').onclick = async () => { flush(); await sb?.auth.signOut(); };
+
+function ready(failed){
+  S.ready = true;
+  for(const b of ['newNote','newFolder','blankNew']) $(b).disabled = !!failed && Store.mode !== 'local';
+  const last = ls.get('writer.last', null);
+  if(!S.cur && last && S.notes.has(last)) open(last);
+  render();
+}
+
+/* ---------- 저장 상태 표시 ---------- */
+let saveTimer = null;
+function paintStatus(){
+  const el = $('status');
+  if(!S.cur){ el.textContent = ''; return; }
+  el.classList.toggle('err', Store.failed);
+  el.textContent = saveTimer || Store.pending ? '저장 중…' : Store.failed ? '저장 실패' : '저장됨';
+}
+
+/* ---------- 사이드바 ---------- */
+let renderQueued = false;
+function scheduleRender(){ if(!renderQueued){ renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); } }
+
+const byUpdated = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
+const noteTitle = n => (n.title || '').trim() || '제목 없음';
+
+function noteRow(n){
+  return `<div class="row note${n.id === S.cur ? ' on' : ''}" data-note="${esc(n.id)}" draggable="true" title="${esc(noteTitle(n))}">
+    <span class="ic">${I.doc}</span><span class="nm">${esc(noteTitle(n))}</span>
+    <span class="tools"><button class="ib" data-nmenu="${esc(n.id)}" aria-label="글 메뉴">${I.dots}</button></span></div>`;
+}
+
+function bookmarkSection(notes){
+  const items = [];
+  for(const n of notes) for(const b of (Array.isArray(n.bookmarks) ? n.bookmarks : [])) items.push({n, b});
+  if(!items.length) return '';
+  let h = `<div class="fold${S.bmOpen ? ' open' : ''}" style="margin-bottom:4px">
+    <div class="label" style="cursor:pointer" data-bmtoggle><span>책갈피 ${items.length}</span><span class="chev" style="flex:none">${I.chev}</span></div><div class="kids" style="padding-left:0">`;
+  for(const {n, b} of items){
+    h += `<div class="row bmrow" data-bmjump="${esc(b.id)}" data-bmnote="${esc(n.id)}" title="${esc(b.text)}">
+      <span class="ic" style="display:grid;width:20px;place-items:center">${I.bm}</span>
+      <span class="nm">${esc(b.text || '(빈 책갈피)')}<span class="sub">${esc(noteTitle(n))}</span></span>
+      <span class="tools"><button class="ib" data-bmdel="${esc(b.id)}" data-bmnote="${esc(n.id)}" aria-label="책갈피 삭제" title="책갈피 삭제">${I.x}</button></span></div>`;
+  }
+  return h + '</div></div>';
+}
+
+function render(){
+  if(!S.ready) return;
+  const tree = $('tree');
+  const notes = [...S.notes.values()].sort(byUpdated);
+  const q = S.q.trim().toLowerCase();
+
+  if(q){
+    const hits = notes.filter(n => (n.title || '').toLowerCase().includes(q) || (n.body || '').toLowerCase().includes(q));
+    tree.innerHTML = `<div class="label"><span>검색 결과 ${hits.length}개</span></div>` +
+      (hits.length ? hits.map(noteRow).join('') : '<div class="empty" style="padding-left:10px">일치하는 글이 없어요</div>');
+  } else {
+    const folders = [...S.folders.values()].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+    const inF = new Map(folders.map(f => [f.id, []]));
+    const loose = [];
+    for(const n of notes){ (n.folderId && inF.has(n.folderId) ? inF.get(n.folderId) : loose).push(n); }
+    let h = bookmarkSection(notes) + `<div class="label"><span>폴더</span><button class="ib" style="width:22px;height:22px" data-act="newFolder" aria-label="새 폴더">${I.plus}</button></div>`;
+    if(!folders.length) h += '<div class="empty" style="padding-left:10px">폴더를 만들어 글을 정리해 보세요</div>';
+    for(const f of folders){
+      const list = inF.get(f.id);
+      h += `<div class="fold${S.open.has(f.id) ? ' open' : ''}">
+        <div class="row" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}">
+          <span class="chev">${I.chev}</span><span class="ic" style="display:grid;color:var(--ink3)">${I.folder}</span>
+          <span class="nm">${esc(f.name)}</span><span class="cnt">${list.length || ''}</span>
+          <span class="tools"><button class="ib" data-fmenu="${esc(f.id)}" aria-label="폴더 메뉴">${I.dots}</button><button class="ib" data-fnew="${esc(f.id)}" aria-label="이 폴더에 새 글">${I.plus}</button></span>
+        </div>
+        <div class="kids">${list.length ? list.map(noteRow).join('') : '<div class="empty">비어 있음</div>'}</div></div>`;
+    }
+    h += `<div class="label" data-drop=""><span>폴더 밖의 글</span></div>`;
+    h += loose.length ? loose.map(noteRow).join('') : '<div class="empty" style="padding-left:10px" data-drop="">아직 글이 없어요</div>';
+    tree.innerHTML = h;
+  }
+  renderCrumb();
+}
+
+function renderCrumb(){
+  const n = S.notes.get(S.cur);
+  if(!n){ $('crumb').innerHTML = ''; $('more').hidden = true; paintStatus(); return; }
+  const f = n.folderId && S.folders.get(n.folderId);
+  $('crumb').innerHTML = (f ? `<span class="f">${esc(f.name)}</span><span class="sep">/</span>` : '') + `<span>${esc(noteTitle(n))}</span>`;
+  $('more').hidden = false;
+  paintStatus();
+}
+
+/* ---------- 편집기 ---------- */
+const scroller = $('scroller');
+const bodyEl = $('body');
+function grow(el){ const y = scroller.scrollTop; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; scroller.scrollTop = y; }
+const fmt = t => t ? new Date(t).toLocaleString('ko-KR', {year:'numeric', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+
+function paintMeta(n){
+  const body = n.body || '';
+  const chars = body.length, noSpace = body.replace(/\s/g, '').length;
+  const words = body.trim() ? body.trim().split(/\s+/).length : 0;
+  $('meta').innerHTML = `<span>마지막 수정 ${esc(fmt(n.updatedAt))}</span><span>글자 ${chars.toLocaleString()} (공백 제외 ${noSpace.toLocaleString()})</span><span>단어 ${words.toLocaleString()}</span>`;
+}
+
+/* --- 서식 모델: 서식 있는 글자는 겹치지 않는 <span class="f ..."> 하나로 감싼다 --- */
+const FS = ['s','l','xl','xxl'], FW = ['3','5','7','8'];
+const COLORS = ['gray','brown','orange','yellow','green','blue','purple','pink','red'];
+const BMRE = /^b[a-z0-9]{4,40}$/;
+const KEYS = ['fs','fw','c','bg','bm'];
+
+function readFmt(el){
+  const f = {};
+  for(const c of el.classList){
+    let m;
+    if(m = /^fs-(.+)$/.exec(c)){ if(FS.includes(m[1])) f.fs = m[1]; }
+    else if(m = /^fw-(.+)$/.exec(c)){ if(FW.includes(m[1])) f.fw = m[1]; }
+    else if(m = /^c-(.+)$/.exec(c)){ if(COLORS.includes(m[1])) f.c = m[1]; }
+    else if(m = /^bg-(.+)$/.exec(c)){ if(COLORS.includes(m[1])) f.bg = m[1]; }
+  }
+  const bm = el.getAttribute('data-bm');
+  if(bm && BMRE.test(bm)) f.bm = bm;
+  return f;
+}
+function fmtClass(f){ return [f.fs && 'fs-' + f.fs, f.fw && 'fw-' + f.fw, f.c && 'c-' + f.c, f.bg && 'bg-' + f.bg, f.bm && 'bm'].filter(Boolean).join(' '); }
+function sameFmt(a, b){ return a.nodeType === 1 && b && b.nodeType === 1 && a.tagName === 'SPAN' && b.tagName === 'SPAN' && a.classList.contains('f') && b.classList.contains('f') && a.className === b.className && (a.getAttribute('data-bm') || '') === (b.getAttribute('data-bm') || ''); }
+
+function setFmt(sp, f){
+  const cls = fmtClass(f);
+  if(!cls){ sp.replaceWith(...sp.childNodes); return null; }
+  sp.className = 'f ' + cls;
+  if(f.bm) sp.setAttribute('data-bm', f.bm); else sp.removeAttribute('data-bm');
+  return sp;
+}
+
+// 저장된 HTML을 허용된 요소(div, br, 서식 span)만 남기고 다시 만든다
+function cleanInto(src, out, inh){
+  for(const c of src.childNodes){
+    if(c.nodeType === 3){
+      if(!c.data) continue;
+      const cls = fmtClass(inh);
+      if(cls){ const sp = document.createElement('span'); sp.className = 'f ' + cls; if(inh.bm) sp.setAttribute('data-bm', inh.bm); sp.textContent = c.data; out.appendChild(sp); }
+      else out.appendChild(document.createTextNode(c.data));
+    } else if(c.nodeType === 1){
+      const tag = c.tagName;
+      if(tag === 'BR') out.appendChild(document.createElement('br'));
+      else if(tag === 'DIV' || tag === 'P'){ const d = document.createElement('div'); cleanInto(c, d, inh); out.appendChild(d); }
+      else if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') continue;
+      else cleanInto(c, out, tag === 'SPAN' ? {...inh, ...readFmt(c)} : inh);
+    }
+  }
+}
+function normalizeSpans(root){
+  for(const sp of [...root.querySelectorAll('span.f')]){
+    if(!sp.isConnected) continue;
+    if(!sp.textContent && !sp.querySelector('br')){ sp.remove(); continue; }
+    while(sameFmt(sp, sp.nextSibling)){ const nx = sp.nextSibling; sp.append(...nx.childNodes); nx.remove(); }
+  }
+  root.normalize();
+}
+function cleanHtmlToDiv(html){
+  const src = new DOMParser().parseFromString('<!DOCTYPE html><body>' + (html || ''), 'text/html').body;
+  const d = document.createElement('div');
+  cleanInto(src, d, {});
+  normalizeSpans(d);
+  return d;
+}
+function textToDiv(text){
+  const d = document.createElement('div');
+  const lines = String(text || '').split('\n');
+  lines.forEach((ln, i) => {
+    if(i === 0){ if(ln) d.appendChild(document.createTextNode(ln)); return; }
+    const row = document.createElement('div');
+    row.appendChild(ln ? document.createTextNode(ln) : document.createElement('br'));
+    d.appendChild(row);
+  });
+  return d;
+}
+function collectBookmarks(root){
+  const map = new Map();
+  for(const sp of root.querySelectorAll('span[data-bm]')){
+    const id = sp.getAttribute('data-bm'); if(!BMRE.test(id)) continue;
+    map.set(id, (map.get(id) || '') + sp.textContent);
+  }
+  return [...map].map(([id, t]) => ({id, text: t.replace(/\s+/g, ' ').trim().slice(0, 140)}));
+}
+function serializeBody(){
+  const d = document.createElement('div');
+  cleanInto(bodyEl, d, {});
+  normalizeSpans(d);
+  return d;
+}
+function setBody(div){
+  bodyEl.replaceChildren(...div.childNodes);
+  updatePh();
+}
+function updatePh(){ bodyEl.classList.toggle('empty', !bodyEl.textContent && bodyEl.querySelectorAll('div').length < 2); }
+
+/* --- 선택 영역 --- */
+let savedRange = null;
+function inBody(node){ return node && (node === bodyEl || bodyEl.contains(node)); }
+function liveRange(){
+  const sel = getSelection();
+  if(sel.rangeCount && !sel.isCollapsed){ const r = sel.getRangeAt(0); if(inBody(r.commonAncestorContainer)) return r; }
+  if(savedRange && !savedRange.collapsed && inBody(savedRange.commonAncestorContainer)){ sel.removeAllRanges(); sel.addRange(savedRange); return savedRange; }
+  return null;
+}
+function textNodes(root){ const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const a = []; while(w.nextNode()) a.push(w.currentNode); return a; }
+function rangeOffsets(r){
+  const pre = document.createRange(); pre.selectNodeContents(bodyEl); pre.setEnd(r.startContainer, r.startOffset);
+  const s = pre.toString().length; return [s, s + r.toString().length];
+}
+function setOffsets(s, e){
+  let pos = 0, started = false; const r = document.createRange();
+  for(const t of textNodes(bodyEl)){
+    const L = t.length;
+    if(!started && s < pos + L){ r.setStart(t, s - pos); started = true; }
+    if(started && e <= pos + L){ r.setEnd(t, e - pos); break; }
+    pos += L;
+  }
+  if(!started) return;
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); savedRange = r.cloneRange();
+}
+function nodesIn(r){
+  const {startContainer: sc, startOffset: so, endContainer: ec, endOffset: eo} = r;
+  return textNodes(bodyEl).filter(t => t.length && r.intersectsNode(t) && !(t === ec && eo === 0) && !(t === sc && so >= t.length));
+}
+function splitAndCollect(r){
+  let {startContainer: sc, startOffset: so, endContainer: ec, endOffset: eo} = r;
+  if(ec.nodeType === 3 && eo > 0 && eo < ec.length) ec.splitText(eo);
+  if(sc.nodeType === 3 && so > 0 && so < sc.length){ const nn = sc.splitText(so); if(ec === sc){ ec = nn; eo -= so; } sc = nn; so = 0; }
+  const r2 = document.createRange(); r2.setStart(sc, so); r2.setEnd(ec, eo);
+  return nodesIn(r2);
+}
+function fmtOf(t){ const sp = t.parentElement?.closest('span.f'); return sp && inBody(sp) ? readFmt(sp) : {}; }
+function isolate(sp, ch){
+  const before = [], after = []; let seen = false;
+  for(const c of [...sp.childNodes]){ if(c === ch){ seen = true; continue; } (seen ? after : before).push(c); }
+  if(before.length){ const b = sp.cloneNode(false); b.append(...before); sp.before(b); }
+  if(after.length){ const a = sp.cloneNode(false); a.append(...after); sp.after(a); }
+}
+function patchText(t, patch){
+  let sp = t.parentElement?.closest('span.f');
+  if(sp && !inBody(sp)) sp = null;
+  if(sp){
+    let ch = t; while(ch.parentNode !== sp) ch = ch.parentNode;
+    isolate(sp, ch);
+    const f = {...readFmt(sp), ...patch};
+    for(const k of KEYS) if(f[k] == null) delete f[k];
+    setFmt(sp, f);
+  } else {
+    const f = {}; for(const k of KEYS) if(patch[k] != null) f[k] = patch[k];
+    if(!fmtClass(f)) return;
+    const n = document.createElement('span'); t.replaceWith(n); n.appendChild(t); setFmt(n, f);
+  }
+}
+function selState(){
+  const r = liveRange(); if(!r) return null;
+  const nodes = nodesIn(r); if(!nodes.length) return null;
+  const st = {};
+  for(const k of KEYS){
+    const vals = new Set(nodes.map(t => fmtOf(t)[k] || ''));
+    st[k] = vals.size === 1 ? [...vals][0] : undefined; // undefined = 섞여 있음
+  }
+  return st;
+}
+function applyFmt(patch){
+  const r = liveRange(); if(!r) return false;
+  const [s, e] = rangeOffsets(r);
+  const nodes = splitAndCollect(r);
+  if(!nodes.length) return false;
+  for(const t of nodes) patchText(t, patch);
+  normalizeSpans(bodyEl);
+  setOffsets(s, e);
+  edited();
+  positionBar();
+  return true;
+}
+function toggleBold(){ const st = selState(); if(!st) return; applyFmt({fw: st.fw === '7' || st.fw === '8' ? null : '7'}); }
+function clearFmt(){ applyFmt({fs:null, fw:null, c:null, bg:null}); }
+function addBookmark(){
+  const id = uid('b');
+  if(applyFmt({bm: id})){ flush(); toast('책갈피를 추가했어요'); hideBar(); }
+}
+function bookmarkAtSelection(){
+  const r = liveRange();
+  if(r){ for(const t of nodesIn(r)){ const b = fmtOf(t).bm; if(b) return b; } }
+  return null;
+}
+function unmark(root, id){
+  for(const sp of root.querySelectorAll('span[data-bm]')) if(sp.getAttribute('data-bm') === id) setFmt(sp, {...readFmt(sp), bm: null});
+  normalizeSpans(root);
+}
+function removeBookmark(noteId, id){
+  const n = S.notes.get(noteId); if(!n) return;
+  if(noteId === S.cur){ unmark(bodyEl, id); edited(); flush(); }
+  else {
+    const d = n.html != null ? cleanHtmlToDiv(n.html) : textToDiv(n.body);
+    unmark(d, id);
+    n.html = d.innerHTML; n.bookmarks = collectBookmarks(d); n.updatedAt = Date.now();
+    Store.saveNote(n);
+  }
+  toast('책갈피를 지웠어요');
+  render();
+}
+function jumpBookmark(noteId, id){
+  if(S.cur !== noteId) open(noteId);
+  else if(innerWidth <= 760) closeSide();
+  requestAnimationFrame(() => {
+    const spans = [...bodyEl.querySelectorAll('span[data-bm]')].filter(s => s.getAttribute('data-bm') === id);
+    if(!spans.length) return;
+    spans[0].scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    for(const s of spans){ s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1700); }
+  });
+}
+
+/* --- 서식 툴바 --- */
+const fbar = $('fbar'), fpanel = $('fpanel');
+let mouseDown = false;
+const SIZE_OPTS = [['s','작게','14px'],['','기본','17px'],['l','크게','21px'],['xl','더 크게','26px'],['xxl','아주 크게','32px']];
+const WEIGHT_OPTS = [['3','얇게',300],['','기본',400],['5','중간',500],['7','굵게',700],['8','아주 굵게',800]];
+const COLOR_NAMES = {gray:'회색',brown:'갈색',orange:'주황',yellow:'노랑',green:'초록',blue:'파랑',purple:'보라',pink:'분홍',red:'빨강'};
+
+function hideBar(){ fbar.hidden = true; fpanel.hidden = true; fbar.querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
+function positionBar(){
+  if(fbar.hidden) return;
+  const r = liveRange(); if(!r){ hideBar(); return; }
+  const rects = r.getClientRects(); const rc = rects[0] || r.getBoundingClientRect();
+  const w = fbar.offsetWidth, h = fbar.offsetHeight;
+  let top = rc.top - h - 10;
+  if(top < 52) top = (rects[rects.length - 1] || rc).bottom + 10;
+  fbar.style.left = Math.max(8, Math.min(rc.left, innerWidth - w - 8)) + 'px';
+  fbar.style.top = Math.min(top, innerHeight - h - 8) + 'px';
+  fpanel.classList.toggle('up', top > innerHeight * .55);
+  const st = selState();
+  fbar.querySelector('[data-f="bold"]').classList.toggle('act-on', !!st && (st.fw === '7' || st.fw === '8'));
+  fbar.querySelector('[data-f="bm"]').classList.toggle('act-on', !!st && !!st.bm);
+}
+function showBar(){ if(fbar.hidden){ fbar.hidden = false; fpanel.hidden = true; } positionBar(); }
+function updateBar(){
+  const sel = getSelection();
+  if(sel.rangeCount && !sel.isCollapsed && inBody(sel.getRangeAt(0).commonAncestorContainer)){
+    savedRange = sel.getRangeAt(0).cloneRange();
+    if(!mouseDown && !layer.querySelector('.menu')) showBar();
+  } else if(!fbar.contains(document.activeElement)) { savedRange = null; hideBar(); }
+}
+document.addEventListener('selectionchange', () => requestAnimationFrame(updateBar));
+bodyEl.addEventListener('mousedown', () => { mouseDown = true; hideBar(); });
+addEventListener('mouseup', () => { if(mouseDown){ mouseDown = false; requestAnimationFrame(updateBar); } });
+scroller.addEventListener('scroll', () => positionBar(), {passive: true});
+
+function openPanel(kind, btn){
+  const already = btn.classList.contains('on') && !fpanel.hidden;
+  fbar.querySelectorAll('.on').forEach(b => b.classList.remove('on'));
+  if(already){ fpanel.hidden = true; return; }
+  const st = selState() || {};
+  let h = '';
+  if(kind === 'size'){
+    h = '<div class="hd">글자 크기</div>' + SIZE_OPTS.map(([v, l, px]) => `<button class="opt${st.fs === v ? ' cur' : ''}" data-set="fs:${v}"><span style="font-size:${Math.min(parseInt(px), 22)}px">${l}</span><span style="display:flex;gap:8px;align-items:center"><span style="color:var(--ink3);font-size:12px">${px}</span><span class="ck">✓</span></span></button>`).join('');
+  } else if(kind === 'weight'){
+    h = '<div class="hd">글자 굵기</div>' + WEIGHT_OPTS.map(([v, l, w]) => `<button class="opt${st.fw === v ? ' cur' : ''}" data-set="fw:${v}"><span style="font-weight:${w}">${l}</span><span class="ck">✓</span></button>`).join('');
+  } else if(kind === 'color'){
+    h = '<div class="hd">글자 색</div><div class="sw">' +
+      `<button class="${st.c === '' ? 'cur' : ''}" data-set="c:" title="기본">A</button>` +
+      COLORS.map(c => `<button class="c-${c}${st.c === c ? ' cur' : ''}" data-set="c:${c}" title="${COLOR_NAMES[c]}">A</button>`).join('') +
+      '</div><div class="hd">배경색 (하이라이트)</div><div class="sw">' +
+      `<button class="${st.bg === '' ? 'cur' : ''}" data-set="bg:" title="없음" style="color:var(--ink3)">${I.x}</button>` +
+      COLORS.map(c => `<button class="bg-${c}${st.bg === c ? ' cur' : ''}" data-set="bg:${c}" title="${COLOR_NAMES[c]} 배경">A</button>`).join('') +
+      '</div>';
+  }
+  fpanel.innerHTML = h;
+  fpanel.hidden = false;
+  btn.classList.add('on');
+}
+fbar.addEventListener('mousedown', e => e.preventDefault()); // 선택 영역 유지
+fbar.addEventListener('click', e => {
+  const set = e.target.closest('[data-set]');
+  if(set){
+    const [k, v] = set.dataset.set.split(':');
+    applyFmt({[k]: v || null});
+    fpanel.hidden = true; fbar.querySelectorAll('.on').forEach(b => b.classList.remove('on'));
+    return;
+  }
+  const b = e.target.closest('[data-f]'); if(!b) return;
+  const f = b.dataset.f;
+  if(f === 'bold') toggleBold();
+  else if(f === 'clear') clearFmt();
+  else if(f === 'bm'){ const cur = bookmarkAtSelection(); if(cur) removeBookmark(S.cur, cur); else addBookmark(); }
+  else openPanel(f, b);
+});
+
+/* --- 우클릭 메뉴: 책갈피 --- */
+bodyEl.addEventListener('contextmenu', e => {
+  const sel = getSelection();
+  const hasSel = sel.rangeCount && !sel.isCollapsed && inBody(sel.getRangeAt(0).commonAncestorContainer);
+  const bmEl = e.target.closest?.('span[data-bm]');
+  if(!hasSel && !bmEl) return; // 일반 우클릭은 브라우저 기본 메뉴
+  e.preventDefault();
+  if(hasSel) savedRange = sel.getRangeAt(0).cloneRange();
+  const curBm = hasSel ? bookmarkAtSelection() : bmEl.getAttribute('data-bm');
+  let h = '';
+  if(hasSel) h += `<button data-k="add">${I.bm}<span>책갈피 추가</span></button>`;
+  if(curBm) h += `<button data-k="del" class="red">${I.x}<span>책갈피 삭제</span></button>`;
+  if(hasSel) h += `<hr><button data-k="bold"><b style="width:15px;text-align:center">B</b><span>굵게</span></button><button data-k="clear">${I.edit}<span>서식 지우기</span></button>`;
+  hideBar();
+  menuAt({x: e.clientX, y: e.clientY}, h, k => {
+    if(k === 'add') addBookmark();
+    if(k === 'del') removeBookmark(S.cur, curBm);
+    if(k === 'bold') toggleBold();
+    if(k === 'clear') clearFmt();
+  });
+});
+
+/* --- 노트 표시 / 저장 --- */
+let loadedHtml = null;
+function noteDiv(n){ return n.html != null ? cleanHtmlToDiv(n.html) : textToDiv(n.body); }
+
+function syncEditor(){
+  const n = S.notes.get(S.cur);
+  if(!n) return;
+  const t = $('title');
+  if(document.activeElement !== t && t.value !== (n.title || '')){ t.value = n.title || ''; grow(t); }
+  if(document.activeElement !== bodyEl && (n.html ?? null) !== loadedHtml){ setBody(noteDiv(n)); loadedHtml = n.html ?? null; }
+  paintMeta(n);
+  renderCrumb();
+}
+
+function showNote(){
+  const n = S.notes.get(S.cur);
+  $('blank').hidden = !!n;
+  $('page').hidden = !n;
+  $('width').hidden = !n;
+  hideBar();
+  if(n){
+    $('title').value = n.title || '';
+    setBody(noteDiv(n));
+    loadedHtml = n.html ?? null;
+    requestAnimationFrame(() => grow($('title')));
+    paintMeta(n);
+  } else bodyEl.replaceChildren();
+  renderCrumb();
+}
+
+function open(id){
+  flush();
+  S.cur = id;
+  ls.set('writer.last', id);
+  showNote();
+  scroller.scrollTop = 0;
+  if(innerWidth <= 760) closeSide();
+  render();
+}
+
+function commit(){
+  const n = S.notes.get(S.cur);
+  if(!n) return;
+  const d = serializeBody();
+  n.html = d.innerHTML;
+  n.bookmarks = collectBookmarks(d);
+  loadedHtml = n.html;
+  Store.saveNote(n);
+}
+function flush(){
+  if(!saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  commit();
+  paintStatus();
+  scheduleRender();
+}
+
+function edited(){
+  const n = S.notes.get(S.cur);
+  if(!n) return;
+  n.title = $('title').value;
+  n.body = bodyEl.innerText.replace(/\n$/, '');
+  n.updatedAt = Date.now();
+  S.lastEdit = Date.now();
+  updatePh();
+  paintMeta(n);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; commit(); paintStatus(); scheduleRender(); }, 700);
+  paintStatus();
+  renderCrumb();
+}
+
+$('title').addEventListener('input', e => { grow(e.target); edited(); scheduleRender(); });
+$('title').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.isComposing){
+    e.preventDefault(); bodyEl.focus();
+    const r = document.createRange(); r.setStart(bodyEl, 0); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+});
+bodyEl.addEventListener('input', () => edited());
+// 자동 서식 금지: 브라우저 내장 서식 명령(굵게/기울임/밑줄 등)은 모두 막는다
+bodyEl.addEventListener('beforeinput', e => { if(e.inputType && e.inputType.startsWith('format')) e.preventDefault(); });
+bodyEl.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if(mod && !e.shiftKey && !e.altKey){
+    const k = e.key.toLowerCase();
+    if(k === 'b'){ e.preventDefault(); toggleBold(); return; }
+    if(k === 'i' || k === 'u'){ e.preventDefault(); return; }
+  }
+  if(e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); document.execCommand('insertText', false, '\t'); }
+});
+// 붙여넣기·끌어놓기는 글자만 (서식 없이)
+bodyEl.addEventListener('paste', e => {
+  e.preventDefault();
+  const txt = e.clipboardData?.getData('text/plain') || '';
+  if(txt) document.execCommand('insertText', false, txt.replace(/\r\n?/g, '\n'));
+});
+let innerDrag = false;
+bodyEl.addEventListener('dragstart', () => { innerDrag = true; });
+bodyEl.addEventListener('dragend', () => { innerDrag = false; });
+bodyEl.addEventListener('drop', e => {
+  if(innerDrag || dragId) return;
+  e.preventDefault();
+  const txt = e.dataTransfer?.getData('text/plain'); if(!txt) return;
+  const pos = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+  if(pos){ const s = getSelection(); s.removeAllRanges(); s.addRange(pos); }
+  document.execCommand('insertText', false, txt);
+});
+// 본문 아래 빈 곳을 눌러도 바로 이어서 쓸 수 있게
+$('page').addEventListener('mousedown', e => {
+  if(e.target.id === 'page'){
+    e.preventDefault(); bodyEl.focus();
+    const r = document.createRange(); r.selectNodeContents(bodyEl); r.collapse(false);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+});
+addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); if(S.cur){ flush(); toast('저장했어요'); } }
+  if(e.key === 'Escape'){ closeLayer(); hideBar(); }
+});
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if(document.hidden) flush(); });
+addEventListener('resize', () => { if(S.cur) grow($('title')); positionBar(); });
+
+/* ---------- 만들기 / 지우기 / 옮기기 ---------- */
+function createNote(folderId){
+  if(!S.ready) return;
+  const n = {kind:'note', id: uid('n'), title:'', body:'', html:'', bookmarks:[], folderId: folderId || null, createdAt: Date.now(), updatedAt: Date.now()};
+  S.notes.set(n.id, n);
+  Store.saveNote(n);
+  if(folderId){ S.open.add(folderId); ls.set('writer.open', [...S.open]); }
+  S.q = ''; $('q').value = '';
+  open(n.id);
+  $('title').focus();
+}
+
+function createFolder(){
+  if(!S.ready) return;
+  ask('새 폴더', '폴더 이름을 입력하세요.', '', '만들기', name => {
+    const f = {id: uid('f'), name, createdAt: Date.now()};
+    S.folders.set(f.id, f); Store.saveFolder(f);
+    S.open.add(f.id); ls.set('writer.open', [...S.open]);
+    render();
+  });
+}
+
+function renameFolder(id){
+  const f = S.folders.get(id); if(!f) return;
+  ask('폴더 이름 바꾸기', '', f.name, '저장', name => { f.name = name; Store.saveFolder(f); render(); });
+}
+
+function deleteFolder(id){
+  const f = S.folders.get(id); if(!f) return;
+  const inside = [...S.notes.values()].filter(n => n.folderId === id);
+  confirmBox('폴더 삭제', `"${f.name}" 폴더를 삭제할까요? ` + (inside.length ? `안의 글 ${inside.length}개는 지워지지 않고 '폴더 밖의 글'로 옮겨집니다.` : '빈 폴더입니다.'), '폴더 삭제', () => {
+    for(const n of inside){ n.folderId = null; Store.saveNote(n); }
+    S.folders.delete(id); Store.deleteFolder(id);
+    render();
+  });
+}
+
+function moveNote(id, folderId){
+  const n = S.notes.get(id); if(!n) return;
+  if((n.folderId || null) === (folderId || null)) return;
+  if(id === S.cur) flush();
+  n.folderId = folderId || null;
+  Store.saveNote(n);
+  if(folderId){ S.open.add(folderId); ls.set('writer.open', [...S.open]); }
+  const f = folderId && S.folders.get(folderId);
+  toast(f ? `"${f.name}"(으)로 옮겼어요` : '폴더 밖으로 옮겼어요');
+  render();
+}
+
+function deleteNote(id){
+  const n = S.notes.get(id); if(!n) return;
+  confirmBox('글 삭제', `"${noteTitle(n)}"을(를) 삭제할까요? 삭제한 글은 되돌릴 수 없어요.`, '삭제', () => {
+    if(id === S.cur){ clearTimeout(saveTimer); saveTimer = null; S.cur = null; showNote(); }
+    S.notes.delete(id); Store.deleteNote(id);
+    render();
+  });
+}
+
+/* ---------- 메뉴 & 대화상자 ---------- */
+const layer = $('layer');
+function closeLayer(){ layer.innerHTML = ''; document.querySelectorAll('.row.menu').forEach(r => r.classList.remove('menu')); }
+
+function menuAt(anchor, html, handlers){
+  closeLayer();
+  const m = document.createElement('div');
+  m.className = 'menu'; m.innerHTML = html;
+  layer.appendChild(m);
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : {left: anchor.x, top: anchor.y, bottom: anchor.y};
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  m.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px';
+  anchor.closest?.('.row')?.classList.add('menu');
+  m.addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if(!b) return;
+    const k = b.dataset.k; closeLayer(); handlers(k, b.dataset.v);
+  });
+  m.querySelector('button')?.focus();
+}
+
+function noteMenu(anchor, id){
+  const n = S.notes.get(id); if(!n) return;
+  const folders = [...S.folders.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  let h = `<div class="hd">폴더로 이동</div>`;
+  h += folders.map(f => `<button data-k="mv" data-v="${esc(f.id)}" class="${n.folderId === f.id ? 'on' : ''}">${I.folder}<span>${esc(f.name)}</span></button>`).join('');
+  h += `<button data-k="mv" data-v="" class="${!n.folderId ? 'on' : ''}">${I.out}<span>폴더 밖으로</span></button>`;
+  if(id === S.cur) h += `<hr><button data-k="w">${S.wide ? I.narrow : I.wide}<span>${S.wide ? '기본 너비로 보기' : '전체 너비로 보기'}</span></button>`;
+  h += `<hr><button data-k="del" class="red">${I.trash}<span>삭제</span></button>`;
+  menuAt(anchor, h, (k, v) => { if(k === 'mv') moveNote(id, v); if(k === 'del') deleteNote(id); if(k === 'w') toggleWidth(); });
+}
+
+function folderMenu(anchor, id){
+  menuAt(anchor, `<button data-k="new">${I.plus}<span>이 폴더에 새 글</span></button><button data-k="ren">${I.edit}<span>이름 바꾸기</span></button><hr><button data-k="del" class="red">${I.trash}<span>폴더 삭제</span></button>`,
+    k => { if(k === 'new') createNote(id); if(k === 'ren') renameFolder(id); if(k === 'del') deleteFolder(id); });
+}
+
+function modal(inner, onReady){
+  closeLayer();
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<form class="dlg" role="dialog" aria-modal="true">${inner}</form>`;
+  layer.appendChild(m);
+  m.addEventListener('mousedown', e => { if(e.target === m) closeLayer(); });
+  m.querySelector('[data-cancel]').onclick = closeLayer;
+  onReady(m.querySelector('form'));
+}
+
+function ask(title, desc, value, ok, cb){
+  modal(`<h3>${esc(title)}</h3>${desc ? `<p>${esc(desc)}</p>` : '<div style="height:10px"></div>'}<input id="askIn" maxlength="80" autocomplete="off"><div class="btns"><button type="button" class="btn ghost" data-cancel>취소</button><button class="btn">${esc(ok)}</button></div>`, form => {
+    const inp = form.querySelector('input'); inp.value = value; inp.focus(); inp.select();
+    form.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if(!v){ inp.focus(); return; } closeLayer(); cb(v); };
+  });
+}
+
+function confirmBox(title, desc, ok, cb){
+  modal(`<h3>${esc(title)}</h3><p>${esc(desc)}</p><div class="btns"><button type="button" class="btn ghost" data-cancel>취소</button><button class="btn red">${esc(ok)}</button></div>`, form => {
+    form.querySelector('.red').focus();
+    form.onsubmit = e => { e.preventDefault(); closeLayer(); cb(); };
+  });
+}
+
+let toastT;
+function toast(msg){
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2200);
+}
+
+document.addEventListener('mousedown', e => { if(layer.querySelector('.menu') && !e.target.closest('.menu') && !e.target.closest('[data-nmenu],[data-fmenu],#more')) closeLayer(); });
+
+/* ---------- 사이드바 이벤트 ---------- */
+const tree = $('tree');
+tree.addEventListener('click', e => {
+  const t = e.target;
+  let b;
+  if(b = t.closest('[data-nmenu]')){ e.stopPropagation(); return noteMenu(b, b.dataset.nmenu); }
+  if(b = t.closest('[data-fmenu]')){ e.stopPropagation(); return folderMenu(b, b.dataset.fmenu); }
+  if(b = t.closest('[data-bmdel]')){ e.stopPropagation(); return removeBookmark(b.dataset.bmnote, b.dataset.bmdel); }
+  if(b = t.closest('[data-bmjump]')) return jumpBookmark(b.dataset.bmnote, b.dataset.bmjump);
+  if(b = t.closest('[data-bmtoggle]')){ S.bmOpen = !S.bmOpen; ls.set('writer.bmOpen', S.bmOpen); b.parentElement.classList.toggle('open', S.bmOpen); return; }
+  if(b = t.closest('[data-fnew]')) return createNote(b.dataset.fnew);
+  if(b = t.closest('[data-act="newFolder"]')) return createFolder();
+  if(b = t.closest('[data-note]')) return open(b.dataset.note);
+  if(b = t.closest('[data-folder]')){
+    const id = b.dataset.folder;
+    S.open.has(id) ? S.open.delete(id) : S.open.add(id);
+    ls.set('writer.open', [...S.open]);
+    b.parentElement.classList.toggle('open', S.open.has(id));
+  }
+});
+tree.addEventListener('contextmenu', e => {
+  const n = e.target.closest('[data-note]'), f = e.target.closest('[data-folder]');
+  if(n){ e.preventDefault(); noteMenu(n, n.dataset.note); }
+  else if(f){ e.preventDefault(); folderMenu(f, f.dataset.folder); }
+});
+
+// 드래그해서 폴더로 옮기기
+let dragId = null;
+tree.addEventListener('dragstart', e => { const r = e.target.closest('[data-note]'); if(!r) return; dragId = r.dataset.note; e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', dragId) }catch(_){} });
+tree.addEventListener('dragend', () => { dragId = null; tree.querySelectorAll('.drop').forEach(x => x.classList.remove('drop')); });
+tree.addEventListener('dragover', e => {
+  if(!dragId) return;
+  const z = e.target.closest('[data-drop]') || (e.target.closest('.fold') && e.target.closest('.fold').querySelector('[data-drop]'));
+  tree.querySelectorAll('.drop').forEach(x => x !== z && x.classList.remove('drop'));
+  if(z){ e.preventDefault(); z.classList.add('drop'); }
+});
+tree.addEventListener('drop', e => {
+  if(!dragId) return;
+  const z = e.target.closest('[data-drop]') || (e.target.closest('.fold') && e.target.closest('.fold').querySelector('[data-drop]'));
+  if(z){ e.preventDefault(); moveNote(dragId, z.dataset.drop); }
+  dragId = null;
+});
+
+$('newNote').onclick = () => createNote(null);
+$('blankNew').onclick = () => createNote(null);
+$('newFolder').onclick = createFolder;
+$('q').addEventListener('input', e => { S.q = e.target.value; render(); });
+$('more').onclick = e => { e.stopPropagation(); if(S.cur) noteMenu($('more'), S.cur); };
+
+const closeSide = () => { $('app').classList.add('closed'); ls.set('writer.side', false); };
+const openSide = () => { $('app').classList.remove('closed'); ls.set('writer.side', true); };
+$('collapse').onclick = closeSide;
+$('openSide').onclick = openSide;
+$('scrim').onclick = closeSide;
+if(innerWidth <= 760 || ls.get('writer.side', true) === false) $('app').classList.add('closed');
+
+Store.init();
+}
+</script>
+</body>
+</html>
